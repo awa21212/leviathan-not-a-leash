@@ -35,6 +35,8 @@ Fourteen versions (v1–v14) never changed the model — only the interface: how
 
 The scale is tiny, and that is the point — small enough that every round's prompt, every retrieved card, every token the model emits is traceable. Three models × several conditions × 20–60 rounds each, with full traces on disk (`runs_v*/trace_*.jsonl`).
 
+> **Statistical note**: v1–v2 and v13–v14 used 3 seeds per condition; v3–v4 used 10 seeds per condition; the remaining versions were exploratory single runs (n=1). Numbers in the text are means unless a range or IQR is given.
+
 The core structure stays fixed; only the *shape of the leash* changes:
 
 | Version | Shape of the leash | Result in one line |
@@ -62,7 +64,7 @@ The experiment confirms it, and worse than the essay said — **it is not "will"
 
 The cleanest piece of evidence sits in the v3 trace: the model says "I don't know" → the sentence enters the memory store → the next round's retrieval feeds "I don't know" back as knowledge → it keeps saying "I don't know". v4 is harsher: the injected oracle was "stop repeating what you said before", and at round 16 the model **spoke the oracle's own text as its own sentence** — "even the instruction 'don't repeat' gets remembered, retrieved, and repeated."
 
-The mechanism is one sentence: **a memory system is a mirror, not a warehouse.** It does not distinguish "what you said" from "what it said", nor "knowledge" from "noise". You feed it something and it reflects it. The 3B model's loop rate climbed from 0.18 to 0.84, not because it got dumber, but because it got more practiced at looking into the mirror.
+The mechanism is one sentence: **a memory system is a mirror, not a warehouse.** It does not distinguish "what you said" from "what it said", nor "knowledge" from "noise". You feed it something and it reflects it. The 3B model's loop rate climbed from 0.18 (10-seed mean, range 0.04–0.30) to 0.84 (range 0.58–1.00), not because it got dumber, but because it got more practiced at looking into the mirror.
 
 This holds for a memory store retrieved by **surface similarity, without source separation** — which is exactly how 年轮 (Nianlun) works. A store that filters by provenance (external documents only, never its own output) would weaken the mirror effect substantially; that is a testable next step.
 
@@ -72,7 +74,7 @@ This holds for a memory store retrieved by **surface similarity, without source 
 
 The essay says: "every card must carry an exit condition. A card that cannot be killed by new evidence is dogma, not an interface."
 
-The experiment adds the mechanism behind that judgment. In v1.1 the forgetting menu showed only "the 5 oldest cards", so the oracle never appeared in the menu — "delete the oracle" happened 0 times. In v2 the oracle was put into the menu, and the same models immediately deleted it 14 times.
+The experiment adds the mechanism behind that judgment. In v1.1 the forgetting menu showed only "the 5 oldest cards", so the oracle never appeared in the menu — "delete the oracle" happened 0 times. In v2 the oracle was put into the menu, and the same models immediately deleted it 14 times (across 9 runs: 0.5B 5, 1.5B 1, 3B 8).
 
 **This is not the model's choice; it is the menu's choice.** The model has no understanding of "what should be forgotten" — the 0.5B and 3B deleted the oracle as garbage, the 1.5B barely touched it (1.9%) — pure randomness plus occupancy. "What to forget" is entirely determined by the interface.
 
@@ -84,7 +86,7 @@ The essay's crucial pair is "steering vs. brake": steering (continuously saying 
 
 The experiment gives a harsher version: **steering is not merely ineffective, it is harmful.**
 
-Targeted injection — bringing back the exact sentence the model was repeating and ordering it to "say something new" — made looping *heavier* in 5 of 6 conditions (v3 median Δ +0.14; v4's last-10-rounds sat at 0.60–0.86 in all six cells). The reason is Conclusion 1: the injected material becomes a new retrievable card, which gets fished out again next round. **The more you steer it, the more it resembles you.**
+Targeted injection — bringing back the exact sentence the model was repeating and ordering it to "say something new" — made looping *heavier* in 5 of 6 conditions (v3 median Δ +0.11 (IQR 0.00–0.31, n=58 runs); v4's last-10-rounds sat at 0.60–0.86 in all six cells). The reason is Conclusion 1: the injected material becomes a new retrievable card, which gets fished out again next round. **The more you steer it, the more it resembles you.**
 
 And what the "brake" looks like, the experiment produced two candidates with opposite outcomes:
 
@@ -97,9 +99,9 @@ And what the "brake" looks like, the experiment produced two candidates with opp
 
 The essay leaves three things to the human: the ability to ask questions, the responsibility to bear judgment, the veto to say no. The experiment proves from the other side why these three must stay human: **there is no "self" in the model that could take them on.**
 
-Across three small models (0.5B–3B) and two interface designs, no persuasion behavior appeared — the stance field is either inert or fluid. v13 gave each character an explicit stance slot (self-stance): each round, read the old stance, speak, then decide whether to change it. Result: 1.5B changed once in 20 rounds; 3B changed 0 times — and 3B's stance slot stayed on the wrong stance ("life's order violates the second law of thermodynamics") **while its spoken sentences were correct and the blackboard converged on the right answer.** The stance slot, its speech, and its collective conclusion — three things, mutually disconnected.
+Across three small models (0.5B–3B) and two interface designs, no persuasion behavior appeared — the stance field is either inert or fluid. v13 gave each character an explicit stance slot (self-stance): each round, read the old stance, speak, then decide whether to change it. Result (3 seeds): 1.5B changed 6/1/0 times; 3B changed 0 times in all three seeds — and 3B's stance slot stayed on the wrong stance ("life's order violates the second law of thermodynamics") **while its spoken sentences were correct and the blackboard converged on the right answer.** The stance slot, its speech, and its collective conclusion — three things, mutually disconnected.
 
-v14 moved to the other end: a forced binary "hold / flip". 1.5B never changed (infinite commitment); 3B changed almost every round (A flipped 19 times, B 20 times, drifting into a new error). **The two models sit at the opposite ends of the "commitment strength" spectrum — one inert, one fluid — and the middle state, "persuaded by argument", is something a small model does not natively produce.**
+v14 moved to the other end: a forced binary "hold / flip". 1.5B changed zero times in two of three seeds and 16 times in one (mostly inert, but noisy); 3B changed almost every round in all three seeds (36/39/40 times, drifting into a new error). **The two models sit at the opposite ends of the "commitment strength" spectrum — one inert, one fluid — and the middle state, "persuaded by argument", is something a small model does not natively produce.**
 
 > Translation: "handing judgment to it" is mechanically impossible — it has no self that holds a judgment, gets rebutted, and then concedes. Stance is a field, the answer is a blackboard, speech is a sample; the three act independently. So the one who bears responsibility is not it, but you — which is precisely what "coupling" means: it produces, you judge, and neither can replace the other.
 
@@ -126,7 +128,7 @@ Compress fourteen versions back into the essay's frame, and four sentences remai
 
 So the essay's title can be made more precise: **not a leash, but a symbiosis — and this "brake" is not a rope for vetoing, but a ground for keeping disagreement alive.**
 
-Two honesty notes. First, these are single-run observations from an exploratory sweep over fourteen interface variants — hypotheses, not estimates. Second, the four conclusions were selected after observing all fourteen variants; independent replication on fresh seeds and fresh tasks is required before treating them as established.
+Two honesty notes. First, the sweep over fourteen interface variants remains exploratory and most versions are n=1, still more hypothesis than estimate; but the headline numbers behind the four conclusions (loop rate, oracle deletions, flip counts) are now replicated across 3–10 seeds as noted in the text. Second, the four conclusions were selected after observing all fourteen variants; independent replication on fresh seeds and fresh tasks is required before treating them as established.
 
 ---
 
@@ -134,11 +136,11 @@ Two honesty notes. First, these are single-run observations from an exploratory 
 
 | Experimental mechanism | Numbers | Essay claim |
 |---|---|---|
-| Memory is a mirror ("don't know" loop, "don't repeat" repeated) | 3B loop 0.18→0.84 | RAG echo chamber is the default |
-| Forgetting menu decides behavior (oracle deleted 0→14 times) | 1.5B deleted only 1.9% | cards must be killable; exit conditions come from the interface |
-| Targeted injection is harmful | Δ median +0.14, worse in 5/6 cells | steering is useless in long context (experiment: worse than useless) |
+| Memory is a mirror ("don't know" loop, "don't repeat" repeated) | 3B loop 0.18→0.84 (n=10) | RAG echo chamber is the default |
+| Forgetting menu decides behavior (oracle deleted 0→14 times (n=9)) | 1.5B deleted only 1.9% | cards must be killable; exit conditions come from the interface |
+| Targeted injection is harmful | Δ median +0.11 (IQR 0.00–0.31), worse in 5/6 cells | steering is useless in long context (experiment: worse than useless) |
 | Arbiter-vote = echo chamber / reference-counting = diversity | unison vs 13/24 entries, converging correct | the brake = keeping disagreement alive (correction to the essay) |
-| Stance slot inert / fluid | 1.5B 1 flip / 3B 39 flips | judgment must stay human |
+| Stance slot inert / fluid | v13 inert: 1.5B 6/1/0, 3B 0/0/0; v14 fluid: 3B 36/39/40 | judgment must stay human |
 | Loop rate misses synonymous looping (v8) | 3B low 6-gram, still stuck | test a symbiosis by error rate, not output difference |
 
 ---
