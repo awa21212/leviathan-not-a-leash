@@ -132,6 +132,27 @@ Two honesty notes. First, the sweep over fourteen interface variants remains exp
 
 ---
 
+## Postscript: V20 — the mirror, decomposed (2026-12-09)
+
+The V19 finding ("memory removal cuts looping, the residue escapes into injection") was followed the same day by V20, which split injection into three cells — quote-injection (the model's own sentence read back), generic static instruction, and no injection — and ran 3 seeds × 2 models × 40 rounds each. The channel decomposition (loop rate, last-10-round 6-gram, seed means):
+
+| Channel | 1.5B | 3B |
+|---|---|---|
+| Memory read-back (SELF − SRC/quote) | +0.458 | +0.136 |
+| Quote injection (SRC/quote − SRC/gen) | −0.054 | **−0.369** |
+| Generic static injection (SRC/gen − SRC/none) | −0.071 | **+0.328** |
+| Echo floor (SRC/none) | 0.115 | **0.617** |
+
+Three corrections to the essay-and-experiment pair:
+
+1. **Quote-injection is net medicine, not a mirror.** Reading a model its own sentence back with "put it down" lowers 3B looping from 0.617 to 0.248. The god-card hit count rising in V19 was a side effect of other channels being sealed; the instruction part of the card outweighs its mirror part.
+2. **The biggest 3B mirror is the echo floor itself** (0.617 with no memory and no injection — higher than with memory). The trace is two speakers passing "I don't know anything about it" back and forth. The chain: the anti-confabulation rule ("if memory has no content, say you don't know") + stale retrieval → "don't know" → echo → "don't know". **A rule designed to prevent hallucination became the loop attractor.**
+3. **Static generic instruction cards are mirrors** (3B +0.328): "say something never mentioned" is retrieved and recited over and over, and it demands something the model cannot do (it has no memory to cite), so the "don't know" spiral deepens. Instructions must change over time or fire once.
+
+This closes the experiment the way the essay opened it: the interface is fate, down to its safety rails.
+
+---
+
 ## Appendix: experiment ↔ essay mapping
 
 | Experimental mechanism | Numbers | Essay claim |
