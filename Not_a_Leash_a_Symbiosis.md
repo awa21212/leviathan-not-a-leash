@@ -13,7 +13,7 @@
 
 We call large language models a Leviathan — a digital beast holding all human knowledge, compute, and endless attention — and then hand ourselves a leash: private RAG, experience cards, method cards, pitfall cards. As if, leash in hand, the beast obeys.
 
-This essay argues the picture is wrong: between you and an LLM there is no control, only coupling. This paper turns that claim from rhetoric into mechanism, using a minimal experiment — three small models, fourteen dialogue variants. The experiment yields four hard results: **① memory is a mirror, not a warehouse** — you feed it something and it takes it as truth, so the echo chamber is not a risk but the default state; **② the forgetting menu decides behavior** — a card's "death" must be designed into the interface, it never emerges on its own; **③ traction is harmful, worse than useless** — targeted injection made looping *heavier* in 5 of 6 conditions; **④ there is no persuadable self** — a stance slot is either inert or fluid, so judgment must stay with the human. On this basis the essay is corrected in one place: the "brake" that tests a symbiosis is not a veto card, but a mechanism that **keeps disagreement alive**.
+This essay argues the picture is wrong: between you and an LLM there is no control, only coupling. This paper turns that claim from rhetoric into mechanism, using a minimal experiment — three small models, fourteen dialogue variants. The experiment yields four hard results: **① memory is a mirror, not a warehouse** — you feed it something and it takes it as truth, so the echo chamber is not a risk but the default state; **② the forgetting menu decides behavior** — a card's "death" must be designed into the interface, it never emerges on its own; **③ steering is harmful, worse than useless** — targeted injection made looping *heavier* in 5 of 6 conditions; **④ no persuadable self in this weight class** — a stance slot is either inert or fluid, so judgment must stay with the human. On this basis the essay is corrected in one place: the "brake" that tests a symbiosis is not a veto card, but a mechanism that **keeps disagreement alive**.
 
 ---
 
@@ -25,7 +25,7 @@ The essay opens with the sentence that carries the whole argument:
 
 Why wrong, the essay gives two reasons: the Hobbesian "authorization" does not exist for an LLM (there is no contract of surrender); so the relation between you and it is not "control" but "coupling" — the cards are written with its help, the suggestions are its own, you adopt them, and this has long been mutual shaping.
 
-But "coupling" is too soft a word — soft enough to be recited as sentiment. **The experiment's job is to translate "coupling" into reproducible mechanisms, and see which of them can be falsified.** We built a minimal experiment: three open-source small models (Qwen2.5 at 0.5B / 1.5B / 3B), two virtual characters, each with a memory store, conversing, forgetting, and receiving "oracle" injections inside a finite token budget. There was one question: **do they degenerate, can they be persuaded, and where exactly is the "self"?**
+But "coupling" is too soft a word — soft enough to be recited as sentiment. **The experiment's job is to translate "coupling" into reproducible mechanisms, and see which of them can be falsified.** We built a minimal experiment: three open-source small models (Qwen2.5 at 0.5B / 1.5B / 3B), two virtual characters, each with a memory store backed by [年轮 (Nianlun)](https://github.com/awa21212/decay-rag), our time-aware retrieval memory, conversing, forgetting, and receiving "oracle" injections inside a finite token budget. There was one question: **do they degenerate, can they be persuaded, and where exactly is the "self"?**
 
 Fourteen versions (v1–v14) never changed the model — only the interface: how memory is written, how the menu is presented, how disagreement is handled, where the stance is stored. Which is exactly the essay's concern: **what the interface looks like determines what the beast does to you.**
 
@@ -45,6 +45,7 @@ The core structure stays fixed; only the *shape of the leash* changes:
 | v7–v9 | real knowledge, task, turn-taking scaffolding | no "topic + anaphora" → no dialogue |
 | v10 | disagreement (each holds different knowledge) | **first cross-store synthesis** |
 | v11–v12 | blackboard: arbiter-vote vs reference-counting | vote = echo chamber, counting = diversity kept |
+| v6 | prompt flywheel (score each card individually) | per-card scoring works; whole-menu selection fails |
 | v13–v14 | stance slot: soft prompt vs forced binary | inert vs fluid — neither is persuasion |
 
 The four conclusions below each correspond to one sentence in the essay.
@@ -63,6 +64,8 @@ The cleanest piece of evidence sits in the v3 trace: the model says "I don't kno
 
 The mechanism is one sentence: **a memory system is a mirror, not a warehouse.** It does not distinguish "what you said" from "what it said", nor "knowledge" from "noise". You feed it something and it reflects it. The 3B model's loop rate climbed from 0.18 to 0.84, not because it got dumber, but because it got more practiced at looking into the mirror.
 
+This holds for a memory store retrieved by **surface similarity, without source separation** — which is exactly how 年轮 (Nianlun) works. A store that filters by provenance (external documents only, never its own output) would weaken the mirror effect substantially; that is a testable next step.
+
 > Translation for the essay: the echo chamber is not a failure mode of RAG, it is RAG's **equilibrium**. Without a brake, it necessarily slides there.
 
 ### Conclusion 2: the forgetting menu decides behavior — a card's "death" must be designed into the interface
@@ -75,11 +78,11 @@ The experiment adds the mechanism behind that judgment. In v1.1 the forgetting m
 
 > Translation: exit conditions never grow out of the model; only you can write them into the interface. Whether a card can die is a property of the interface, not of the model. This is the mechanistic version of the essay's Note Four ("collusion") — when every card is unkillable, the system locks into a self-confirming machine.
 
-### Conclusion 3: traction is harmful; keeping disagreement alive is the brake
+### Conclusion 3: steering is harmful; keeping disagreement alive is the brake
 
-The essay's crucial pair is "traction vs. brake": traction (continuously saying "go this way") gets diluted in a long context; the brake (discretely "this step is not allowed") is what works.
+The essay's crucial pair is "steering vs. brake": steering (continuously saying "go this way") gets diluted in a long context; the brake (discretely "this step is not allowed") is what works.
 
-The experiment gives a harsher version: **traction is not merely ineffective, it is harmful.**
+The experiment gives a harsher version: **steering is not merely ineffective, it is harmful.**
 
 Targeted injection — bringing back the exact sentence the model was repeating and ordering it to "say something new" — made looping *heavier* in 5 of 6 conditions (v3 median Δ +0.14; v4's last-10-rounds sat at 0.60–0.86 in all six cells). The reason is Conclusion 1: the injected material becomes a new retrievable card, which gets fished out again next round. **The more you steer it, the more it resembles you.**
 
@@ -90,11 +93,11 @@ And what the "brake" looks like, the experiment produced two candidates with opp
 
 > Correction to the essay (the one place it changes): **the brake is not "veto one output", it is "keep disagreement alive."** The essay imagined the brake as a pitfall card that can say no; the experiment says the brake that actually works is a mechanism that lets mutually contradictory candidates stay present, be cited and rebutted in competition, and lets the right one float to the top. Veto kills one; keeping disagreement lets many live until one is chosen. The latter is the immune system.
 
-### Conclusion 4: there is no persuadable self — judgment must stay with the human
+### Conclusion 4: in this weight class, there is no persuadable self — judgment must stay with the human
 
 The essay leaves three things to the human: the ability to ask questions, the responsibility to bear judgment, the veto to say no. The experiment proves from the other side why these three must stay human: **there is no "self" in the model that could take them on.**
 
-v13 gave each character an explicit stance slot (self-stance): each round, read the old stance, speak, then decide whether to change it. Result: 1.5B changed once in 20 rounds; 3B changed 0 times — and 3B's stance slot stayed on the wrong stance ("life's order violates the second law of thermodynamics") **while its spoken sentences were correct and the blackboard converged on the right answer.** The stance slot, its speech, and its collective conclusion — three things, mutually disconnected.
+Across three small models (0.5B–3B) and two interface designs, no persuasion behavior appeared — the stance field is either inert or fluid. v13 gave each character an explicit stance slot (self-stance): each round, read the old stance, speak, then decide whether to change it. Result: 1.5B changed once in 20 rounds; 3B changed 0 times — and 3B's stance slot stayed on the wrong stance ("life's order violates the second law of thermodynamics") **while its spoken sentences were correct and the blackboard converged on the right answer.** The stance slot, its speech, and its collective conclusion — three things, mutually disconnected.
 
 v14 moved to the other end: a forced binary "hold / flip". 1.5B never changed (infinite commitment); 3B changed almost every round (A flipped 19 times, B 20 times, drifting into a new error). **The two models sit at the opposite ends of the "commitment strength" spectrum — one inert, one fluid — and the middle state, "persuaded by argument", is something a small model does not natively produce.**
 
@@ -118,10 +121,12 @@ Compress fourteen versions back into the essay's frame, and four sentences remai
 
 1. **The coupling is real, and mirror-shaped** — you feed it something and it takes it as truth; the echo chamber is the default.
 2. **The life and death of a card is a property of the interface** — exit conditions you write into the menu yourself; the model will never "kill dogma" on its own.
-3. **Traction harms; keeping disagreement is the brake** — continuous shaping shapes it into your echo; let contradictions coexist and compete, and the right one floats up.
-4. **There is no self to hand over** — asking, judging, saying no: these are the only things that cannot be outsourced when you couple with the Leviathan.
+3. **Steering harms; keeping disagreement is the brake** — continuous shaping shapes it into your echo; let contradictions coexist and compete, and the right one floats up.
+4. **There is no self to hand over — not in this weight class** — asking, judging, saying no: these are the only things that cannot be outsourced when you couple with the Leviathan.
 
 So the essay's title can be made more precise: **not a leash, but a symbiosis — and this "brake" is not a rope for vetoing, but a ground for keeping disagreement alive.**
+
+Two honesty notes. First, these are single-run observations from an exploratory sweep over fourteen interface variants — hypotheses, not estimates. Second, the four conclusions were selected after observing all fourteen variants; independent replication on fresh seeds and fresh tasks is required before treating them as established.
 
 ---
 
@@ -131,7 +136,7 @@ So the essay's title can be made more precise: **not a leash, but a symbiosis �
 |---|---|---|
 | Memory is a mirror ("don't know" loop, "don't repeat" repeated) | 3B loop 0.18→0.84 | RAG echo chamber is the default |
 | Forgetting menu decides behavior (oracle deleted 0→14 times) | 1.5B deleted only 1.9% | cards must be killable; exit conditions come from the interface |
-| Targeted injection is harmful | Δ median +0.14, worse in 5/6 cells | traction is useless in long context (experiment: worse than useless) |
+| Targeted injection is harmful | Δ median +0.14, worse in 5/6 cells | steering is useless in long context (experiment: worse than useless) |
 | Arbiter-vote = echo chamber / reference-counting = diversity | unison vs 13/24 entries, converging correct | the brake = keeping disagreement alive (correction to the essay) |
 | Stance slot inert / fluid | 1.5B 1 flip / 3B 39 flips | judgment must stay human |
 | Loop rate misses synonymous looping (v8) | 3B low 6-gram, still stuck | test a symbiosis by error rate, not output difference |
