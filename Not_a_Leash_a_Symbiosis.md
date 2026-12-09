@@ -66,7 +66,7 @@ The cleanest piece of evidence sits in the v3 trace: the model says "I don't kno
 
 The mechanism is one sentence: **a memory system is a mirror, not a warehouse.** It does not distinguish "what you said" from "what it said", nor "knowledge" from "noise". You feed it something and it reflects it. The 3B model's loop rate climbed from 0.18 (10-seed mean, range 0.04–0.30) to 0.84 (range 0.58–1.00), not because it got dumber, but because it got more practiced at looking into the mirror.
 
-This holds for a memory store retrieved by **surface similarity, without source separation** — which is exactly how 年轮 (Nianlun) works. A store that filters by provenance (external documents only, never its own output) would weaken the mirror effect substantially; that is a testable next step.
+This holds for a memory store retrieved by **surface similarity, without source separation** — which is exactly how 年轮 (Nianlun) works. **The hypothesis was verified in v19 (2026-12-09)**: with the same models, filtering the retrieval pool by provenance (external documents still read, self-utterances never re-read) cut loop rates from 0.519 → 0.061 (−88%) for 1.5B and 0.384 → 0.248 (−35%) for 3B. The mirror weakens substantially but does not die — it changes channels: in the 3B residual, retrieval hits on injection cards (oracles quoting the model's own line) rose from 31 to 317, i.e. the mirroring shifted to the context echo and injection-quote channels, which cannot be sealed without breaking dialogue.
 
 > Translation for the essay: the echo chamber is not a failure mode of RAG, it is RAG's **equilibrium**. Without a brake, it necessarily slides there.
 
