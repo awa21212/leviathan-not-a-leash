@@ -1,6 +1,6 @@
 # 不是缰绳，是共生 · Not a Leash, a Symbiosis
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25028509.svg)](https://doi.org/10.5281/zenodo.25028509)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25038025.svg)](https://doi.org/10.5281/zenodo.25038025)
 
 > 作者 / Authors：**徐英杰 · 青**（Yingjie Xu · Qing）
 
@@ -21,8 +21,9 @@ A minimal experiment on the "Leviathan": two Qwen2.5 small models in multi-agent
 - [中文版 · 利维坦时代与有限生命实验](./利维坦时代与有限生命实验.md)
 - [English · Not a Leash, a Symbiosis](./Not_a_Leash_a_Symbiosis.md)
 - [论文定稿框架 v3 · 操作定义](./论文定稿框架_v3.md)（四态判定 / 反证条件 / 判据审计 / 数字三件套）
+- [失败记 · 2026-12-10](./失败记_2026-12-10.md)（只记失败：判据 v1 为何错、边界在哪、教材为何无效）
 
-> **v2.1（2026-12-10）**：为四条结论补上「自我」的操作定义（惰性 / 流质 / 伪改变 / 通过 四态判定）、反证条件（≥7B 或带工具）、判据实现审计与数字三件套（n / 种子数 / trace 路径）。
+> **v2.1（2026-12-10）**：为四条结论补上「自我」的操作定义（惰性 / 流质 / 伪改变 / 通过 四态判定）、反证条件（≥7B 或带工具）、判据实现审计与数字三件套（n / 种子数 / trace 路径）；新增「失败记」一册，记录同日未成功的教材迁移实验。
 
 ## 四条结论 / Four conclusions
 
