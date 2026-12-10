@@ -20,6 +20,9 @@ A minimal experiment on the "Leviathan": two Qwen2.5 small models in multi-agent
 
 - [中文版 · 利维坦时代与有限生命实验](./利维坦时代与有限生命实验.md)
 - [English · Not a Leash, a Symbiosis](./Not_a_Leash_a_Symbiosis.md)
+- [论文定稿框架 v3 · 操作定义](./论文定稿框架_v3.md)（四态判定 / 反证条件 / 判据审计 / 数字三件套）
+
+> **v2.1（2026-12-10）**：为四条结论补上「自我」的操作定义（惰性 / 流质 / 伪改变 / 通过 四态判定）、反证条件（≥7B 或带工具）、判据实现审计与数字三件套（n / 种子数 / trace 路径）。
 
 ## 四条结论 / Four conclusions
 

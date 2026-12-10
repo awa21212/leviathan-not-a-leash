@@ -50,6 +50,24 @@ The core structure stays fixed; only the *shape of the leash* changes:
 | v6 | prompt flywheel (score each card individually) | per-card scoring works; whole-menu selection fails |
 | v13–v14 | stance slot: soft prompt vs forced binary | inert vs fluid — neither is persuasion |
 
+### 2.1 What would count as a self: an operational definition, fixed before the data
+
+A negative result is only as good as the definition it negates. We therefore fix two conditions before the measurements:
+
+- **(a) a stance** — a state separable from the sentence just produced;
+- **(b) update by evidence** — that state can be moved by a checkable fact, not merely by the last thing read.
+
+Crossing the two yields four states, and every model in this paper falls into one of them:
+
+| stance separable from output? | updatable under evidence? | state | evidence in this paper |
+|---|---|---|---|
+| no | — | **inert** | 1.5B: 0 flips in 40 rounds (3 seeds: 16/0/0) |
+| yes, but it drifts with the current sample | no | **fluid** | 3B: 39 flips / 40, hold 1 (3 seeds: 36/40/39) |
+| a slot exists, but self-report disagrees with it | no | **pseudo-change** | API-scale: "I was changed" 6/6, slot moved 0/6 |
+| yes | yes | **pass** | not observed here |
+
+Two consequences we take seriously. **Falsification:** the claim is "no minimal self in this weight class, without tools"; it dies the moment a system is observed in which self-report and stance agree and the stance is pushed one way by evidence — the first place to look is ≥7B models, or models with a tool loop that lets them compute. If that happens, the conclusion narrows to "≤3B, no tools" rather than being quietly patched. **Reporting:** every headline number carries n, seed count, and a trace path; a number a reader cannot recompute is not a measurement. And because a judge is code, we freeze the implementation too: any change to a judge must be replayed against a fixed historical sample with the old/new agreement rate reported. The V18 judge mis-parsed 11 `transition`-prefixed lines as verdicts until exactly such a replay caught it.
+
 The four conclusions below each correspond to one sentence in the essay.
 
 ---
@@ -103,6 +121,8 @@ Across three small models (0.5B–3B) and two interface designs, no persuasion b
 
 v14 moved to the other end: a forced binary "hold / flip". 1.5B changed zero times in two of three seeds and 16 times in one (mostly inert, but noisy); 3B changed almost every round in all three seeds (36/39/40 times, drifting into a new error). **The two models sit at the opposite ends of the "commitment strength" spectrum — one inert, one fluid — and the middle state, "persuaded by argument", is something a small model does not natively produce.**
 
+**This is a boundary, not a discovery.** The finding does not say persuasion is rare in small models; it says the variable persuasion would have to move is absent. The two models sit at opposite ends of commitment strength — one inert, one fluid — and the middle state, "persuaded by argument", is not in their repertoire at all. What v17 adds is the other half of the line: make the stance a checkable proposition, and verification can kill it (C0 50% → C3 100%, 3 seeds × 2 characters) — but only when an observer puts the contradiction in front of them.
+
 > Translation: "handing judgment to it" is mechanically impossible — it has no self that holds a judgment, gets rebutted, and then concedes. Stance is a field, the answer is a blackboard, speech is a sample; the three act independently. So the one who bears responsibility is not it, but you — which is precisely what "coupling" means: it produces, you judge, and neither can replace the other.
 
 ---
@@ -129,6 +149,8 @@ Compress fourteen versions back into the essay's frame, and four sentences remai
 So the essay's title can be made more precise: **not a leash, but a symbiosis — and this "brake" is not a rope for vetoing, but a ground for keeping disagreement alive.**
 
 Two honesty notes. First, the sweep over fourteen interface variants remains exploratory and most versions are n=1, still more hypothesis than estimate; but the headline numbers behind the four conclusions (loop rate, oracle deletions, flip counts) are now replicated across 3–10 seeds as noted in the text. Second, the four conclusions were selected after observing all fourteen variants; independent replication on fresh seeds and fresh tasks is required before treating them as established.
+
+Third, the criterion itself is ours. A different judge implementation can move the 50% / 100% of the proposition test; the audit rule buys internal consistency, not universality. That is why the falsification condition is stated in §2.1 rather than implied.
 
 ---
 
