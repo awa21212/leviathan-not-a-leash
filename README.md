@@ -1,5 +1,7 @@
 # 不是缰绳，是共生 · Not a Leash, a Symbiosis
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25028509.svg)](https://doi.org/10.5281/zenodo.25028509)
+
 > 作者 / Authors：**徐英杰 · 青**（Yingjie Xu · Qing）
 
 一个关于「利维坦」的最小实验：让两个 Qwen2.5 小模型进行多角色对话，测试「记忆-上下文」是否产生路径依赖，以及一个「可被说服的自我」是否存在。
